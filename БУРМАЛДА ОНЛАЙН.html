@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>БУРМАЛДА ОНЛАЙН — Wipe Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #0b0c10;
+      --bg-panel: #13151c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-obsidian);
+      color: #f4f4f5;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .clean-panel {
+      background: var(--bg-panel);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .nav-tab-active {
+      background: rgba(234, 179, 8, 0.16);
+      border-color: rgba(234, 179, 8, 0.75);
+      color: #fef08a;
+    }
+
+    .mode-pill-active {
+      background: rgba(234, 179, 8, 0.18);
+      border-color: rgba(234, 179, 8, 0.8);
+      color: #fef08a;
+    }
+
+    /* Animated Suitcase / Case Roulette */
+    .case-roulette-viewport {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #07080c 0%, #12151f 50%, #07080c 100%);
+      border: 1px solid rgba(234, 179, 8, 0.4);
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.85);
+    }
+
+    .case-selector-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 3px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, #fef08a 0%, #eab308 55%, #ef4444 100%);
+      box-shadow: 0 0 16px rgba(234, 179, 8, 0.9);
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .case-selector-cap {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      pointer-events: none;
+      color: #fde047;
+      font-size: 14px;
+      font-weight: 900;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+    }
+
+    .case-roulette-track {
+      display: flex;
+      gap: 10px;
+      padding: 16px 12px;
+      will-change: transform;
+    }
+
+    .case-item-card {
+      flex: 0 0 124px;
+      height: 128px;
+      border-radius: 16px;
+      background: #141722;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px;
+      text-align: center;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .case-item-winner {
+      transform: scale(1.06);
+      border-color: #fde047 !important;
+      box-shadow: 0 0 24px rgba(234, 179, 8, 0.45);
+      background: #1c1f2e;
+    }
+
+    @keyframes caseUnlockShake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-6deg) scale(1.04); }
+      45% { transform: rotate(6deg) scale(1.07); }
+      70% { transform: rotate(-4deg) scale(1.05); }
+      85% { transform: rotate(3deg) scale(1.02); }
+    }
+
+    .case-unlock-anim {
+      animation: caseUnlockShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    .reel-window {
+      position: relative;
+      height: 148px;
+      overflow: hidden;
+      border-radius: 18px;
+      background: #090a0f;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .reel-strip {
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.06s linear;
+    }
+
+    .reel-cell {
+      height: 148px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px;
+    }
+
+    .reel-cell img {
+      width: 78px;
+      height: 78px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 2px solid rgba(234, 179, 8, 0.45);
+    }
+
+    @keyframes leverPull {
+      0%, 100% { transform: translateY(0); }
+      45% { transform: translateY(22px); }
+    }
+
+    .lever-pull {
+      animation: leverPull 0.35s ease;
+    }
+
+    @keyframes popupFloat {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.95); }
+      100% { opacity: 0; transform: translate(-50%, -68px) scale(1.12); }
+    }
+
+    .popup-float {
+      position: fixed;
+      z-index: 90;
+      pointer-events: none;
+      font-weight: 900;
+      font-size: 1.15rem;
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.85);
+      animation: popupFloat 0.95s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="flex flex-col">
+  <!-- TOP BAR -->
+  <header class="sticky top-0 z-30 bg-[#0b0c10]/95 backdrop-blur border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <img
+          data-char="БУРМ"
+          data-accent="#eab308"
+          src="https://i.pinimg.com/736x/68/86/55/688655a681fcd90c2262a7c54939de35.jpg"
+          alt="Бурмалда"
+          class="w-10 h-10 rounded-xl object-cover border border-amber-400/60 shrink-0"
+        />
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-black text-sm sm:text-base tracking-wide text-amber-300">БУРМАЛДА ОНЛАЙН</span>
+            <span class="px-2 py-0.5 text-[10px] font-black uppercase rounded bg-red-500/20 text-red-300 border border-red-400/30">WIPE</span>
+          </div>
+          <p class="text-[11px] text-zinc-400">Фейковые слоты • Чемоданы • Зевс дейли</p>
+        </div>
+      </div>
+
+      <!-- Currencies -->
+      <div class="flex flex-wrap items-center gap-2 text-xs font-extrabold tabular-nums">
+        <div class="px-3 py-1.5 rounded-xl bg-[#13151c] border border-lime-400/30 text-lime-400">
+          <span id="balanceDisplay">$1,000</span>
+        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-[#13151c] border border-sky-400/30 text-sky-300">
+          ⚡ <span id="zevDisplay">0</span>
+        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-[#13151c] border border-rose-400/30 text-rose-300">
+          🥃 <span id="chekDisplay">0</span>
+        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-[#13151c] border border-amber-400/30 text-amber-300">
+          🎟️ <span id="freespinDisplay">0</span>
+        </div>
+      </div>
+
+      <!-- Artur Greeting (+$15 every 60s) + Mute -->
+      <div class="flex items-center gap-2">
+        <button
+          id="arturGreetBtn"
+          type="button"
+          class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#13151c] hover:bg-white/10 border border-amber-400/40 transition cursor-pointer"
+        >
+          <img
+            data-char="АРТУР"
+            data-accent="#f59e0b"
+            src="https://static.wikia.nocookie.net/mems/images/9/93/%D0%90%D1%80%D1%82%D1%83%D1%80.png/revision/latest/scale-to-width-down/509?cb=20260326132241&path-prefix=ru"
+            alt="Артур"
+            class="w-7 h-7 rounded-lg object-cover shrink-0"
+          />
+          <div class="text-left leading-tight">
+            <div class="text-[11px] font-black text-white">Артур</div>
+            <div id="arturStatusText" class="text-[10px] font-bold text-lime-400">+$15</div>
+          </div>
+        </button>
+        <button
+          id="muteBtn"
+          type="button"
+          class="px-3 py-2 rounded-xl bg-[#13151c] hover:bg-white/10 border border-white/10 text-xs font-bold cursor-pointer"
+          title="Звук"
+        >
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAVIGATION TABS -->
+  <nav class="max-w-6xl w-full mx-auto px-3 sm:px-6 pt-4">
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" data-tab="slots" class="tab-btn nav-tab-active px-4 py-2 rounded-xl bg-[#13151c] border border-white/10 text-xs sm:text-sm font-black uppercase cursor-pointer">
+        🎰 Слоты
+      </button>
+      <button type="button" data-tab="cases" class="tab-btn px-4 py-2 rounded-xl bg-[#13151c] border border-white/10 text-xs sm:text-sm font-black uppercase cursor-pointer">
+        🧳 Чемоданы
+      </button>
+      <button type="button" data-tab="zeus" class="tab-btn px-4 py-2 rounded-xl bg-[#13151c] border border-white/10 text-xs sm:text-sm font-black uppercase cursor-pointer">
+        ⚡ Зевс дейли
+      </button>
+      <button type="button" data-tab="promos" class="tab-btn px-4 py-2 rounded-xl bg-[#13151c] border border-white/10 text-xs sm:text-sm font-black uppercase cursor-pointer">
+        🎁 Промокоды
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT + RIGHT ARROW CLICKER TRIGGER -->
+  <main class="max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 flex-1 flex flex-col md:flex-row items-stretch md:items-start gap-5">
+    <!-- TAB 1: SLOTS -->
+    <section id="tab-slots" class="tab-panel clean-panel rounded-3xl p-4 sm:p-6 flex-1">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2.5">
+          <img
+            data-char="МЕЛЛ"
+            data-accent="#ef4444"
+            src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQE7Rav1vYgDyN6hkU-SiDPAjNKmdsNHP8WVWUi6SKmHw&s=10"
+            alt="Мем"
+            class="w-10 h-10 rounded-xl object-cover border border-red-400/50"
+          />
+          <div>
+            <h1 class="text-lg sm:text-xl font-black uppercase text-white">Однорукий бандит</h1>
+            <p id="slotStatusText" class="text-xs text-zinc-400">Бесконечная ставка в пределах баланса</p>
+          </div>
+        </div>
+        <div id="lastWinBadge" class="px-3 py-1.5 rounded-xl bg-[#0b0c10] border border-white/10 text-xs font-black text-lime-400">
+          Последний выигрыш: $0
+        </div>
+      </div>
+
+      <!-- 3 Reels + Lever -->
+      <div class="flex items-stretch gap-3 sm:gap-4">
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 flex-1">
+          <div class="reel-window"><div id="reel-0" class="reel-strip"></div></div>
+          <div class="reel-window"><div id="reel-1" class="reel-strip"></div></div>
+          <div class="reel-window"><div id="reel-2" class="reel-strip"></div></div>
+        </div>
+
+        <button
+          id="leverBtn"
+          type="button"
+          class="w-14 sm:w-16 rounded-2xl bg-gradient-to-b from-red-500 to-rose-700 hover:from-red-400 hover:to-rose-600 border border-red-300/40 flex flex-col items-center justify-between py-3 cursor-pointer shrink-0"
+          title="Дёрнуть рычаг"
+        >
+          <span class="w-7 h-7 rounded-full bg-amber-300 border-2 border-white shadow"></span>
+          <span class="text-[10px] font-black uppercase tracking-wider text-white/90">PULL</span>
+        </button>
+      </div>
+
+      <!-- Bet & Spin Boosters -->
+      <div class="mt-5 grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="p-4 rounded-2xl bg-[#0b0c10] border border-white/10">
+          <div class="flex items-center justify-between mb-2">
+            <label for="betInput" class="text-xs font-black uppercase text-zinc-300">Ставка (лимит: баланс)</label>
+            <button id="maxBetBtn" type="button" class="text-[11px] font-black text-amber-300 hover:underline cursor-pointer">MAX</button>
+          </div>
+          <input
+            id="betInput"
+            type="number"
+            min="1"
+            step="1"
+            value="100"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#13151c] border border-white/15 text-sm font-black text-white tabular-nums focus:outline-none focus:border-amber-400"
+          />
+          <div class="grid grid-cols-4 gap-2 mt-2.5">
+            <button type="button" data-bet-mult="0.5" class="bet-preset py-1.5 rounded-lg bg-[#13151c] hover:bg-white/10 text-xs font-bold cursor-pointer">/2</button>
+            <button type="button" data-bet-mult="2" class="bet-preset py-1.5 rounded-lg bg-[#13151c] hover:bg-white/10 text-xs font-bold cursor-pointer">x2</button>
+            <button type="button" data-bet-add="1000" class="bet-preset py-1.5 rounded-lg bg-[#13151c] hover:bg-white/10 text-xs font-bold cursor-pointer">+1K</button>
+            <button type="button" data-bet-add="10000" class="bet-preset py-1.5 rounded-lg bg-[#13151c] hover:bg-white/10 text-xs font-bold cursor-pointer">+10K</button>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-[#0b0c10] border border-white/10 flex flex-col justify-between gap-3">
+          <div>
+            <div class="text-xs font-black uppercase text-zinc-300 mb-2">Режим прокрута</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px] font-black">
+              <button type="button" data-mode="normal" class="mode-pill mode-pill-active py-2 px-2 rounded-xl bg-[#13151c] border border-white/10 cursor-pointer">Обычный</button>
+              <button type="button" data-mode="chek" class="mode-pill py-2 px-2 rounded-xl bg-[#13151c] border border-white/10 cursor-pointer">🥃 x2 шанс</button>
+              <button type="button" data-mode="zev" class="mode-pill py-2 px-2 rounded-xl bg-[#13151c] border border-white/10 cursor-pointer">⚡ x5 шанс</button>
+              <button type="button" data-mode="free" class="mode-pill py-2 px-2 rounded-xl bg-[#13151c] border border-white/10 cursor-pointer">🎟️ Фриспин</button>
+            </div>
+          </div>
+          <button
+            id="spinBtn"
+            type="button"
+            class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-black text-sm sm:text-base uppercase tracking-wide cursor-pointer"
+          >
+            Крутить слоты
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CASES (ЧЕМОДАНЫ) -->
+    <section id="tab-cases" class="tab-panel hidden clean-panel rounded-3xl p-4 sm:p-6 flex-1">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black uppercase text-white">Чемоданы</h2>
+          <p class="text-xs text-zinc-400">Выпадает кэш, ⚡ зевсятина и 🥃 чекушка</p>
+        </div>
+        <div id="caseLastDrop" class="px-3 py-1.5 rounded-xl bg-[#0b0c10] border border-amber-400/30 text-xs font-extrabold text-amber-300">
+          Открывай чемодан
+        </div>
+      </div>
+
+      <!-- Animated Case Opening Stage -->
+      <div id="caseStage" class="mb-5 p-4 rounded-2xl bg-[#0b0c10] border border-white/10">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2.5">
+            <div id="caseLockBadge" class="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center text-xl">
+              🔒
+            </div>
+            <div>
+              <div id="caseStageTitle" class="text-xs sm:text-sm font-black uppercase text-white">
+                Рулетка чемодана готова
+              </div>
+              <div id="caseStageSubtitle" class="text-[11px] text-zinc-400">
+                Открывай чемодан — выбери уровень ниже, чтобы запустить прокрутку
+              </div>
+            </div>
+          </div>
+          <span id="caseStagePhase" class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[10px] font-black uppercase text-amber-300">
+            ОЖИДАНИЕ
+          </span>
+        </div>
+
+        <div class="case-roulette-viewport">
+          <div class="case-selector-cap top-0.5">▼</div>
+          <div class="case-selector-line"></div>
+          <div class="case-selector-cap bottom-0.5">▲</div>
+          <div id="caseRouletteTrack" class="case-roulette-track"></div>
+        </div>
+
+        <div id="caseRevealCard" class="hidden mt-3 p-3.5 rounded-2xl bg-gradient-to-r from-amber-400/15 via-emerald-500/15 to-sky-400/15 border border-amber-400/50 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <img
+              data-char="ДРОП"
+              data-accent="#eab308"
+              src="https://i.pinimg.com/736x/68/86/55/688655a681fcd90c2262a7c54939de35.jpg"
+              alt="Дроп чемодана"
+              class="w-11 h-11 rounded-xl object-cover border border-amber-400/70 shrink-0"
+            />
+            <div>
+              <div class="text-[10px] font-black uppercase text-amber-300">Выбито из чемодана</div>
+              <div id="caseRevealMain" class="text-sm sm:text-base font-black text-lime-400 tabular-nums">+$0</div>
+            </div>
+          </div>
+          <div id="caseRevealExtras" class="flex items-center gap-2 flex-wrap text-xs font-black"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="p-4 rounded-2xl bg-[#0b0c10] border border-white/15 flex flex-col justify-between gap-3">
+          <div>
+            <div class="text-sm font-black text-white">🧳 Базовый</div>
+            <p class="text-xs text-zinc-400 mt-1">$250–$1,600 + шанс на ⚡/🥃</p>
+          </div>
+          <button type="button" data-case="basic" class="open-case-btn w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/20 font-black text-xs uppercase cursor-pointer">
+            Открыть • $500
+          </button>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-[#0b0c10] border border-amber-400/40 flex flex-col justify-between gap-3">
+          <div>
+            <div class="text-sm font-black text-amber-300">💼 Стримерский</div>
+            <p class="text-xs text-zinc-400 mt-1">$1,200–$7,500 + больше ⚡/🥃</p>
+          </div>
+          <button type="button" data-case="streamer" class="open-case-btn w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs uppercase cursor-pointer">
+            Открыть • $2,500
+          </button>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-[#0b0c10] border border-red-400/50 flex flex-col justify-between gap-3">
+          <div>
+            <div class="text-sm font-black text-red-300">👑 Олигарх</div>
+            <p class="text-xs text-zinc-400 mt-1">$6,000–$35,000 + жирный ⚡/🥃</p>
+          </div>
+          <button type="button" data-case="oligarch" class="open-case-btn w-full py-2.5 rounded-xl bg-red-500 hover:bg-red-400 text-white font-black text-xs uppercase cursor-pointer">
+            Открыть • $12,000
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ZEUS DAILY -->
+    <section id="tab-zeus" class="tab-panel hidden clean-panel rounded-3xl p-4 sm:p-6 flex-1">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black uppercase text-sky-300">⚡ Зевс — Дейли фриспины</h2>
+          <p class="text-xs sm:text-sm text-zinc-300 mt-1">
+            Каждые 24 часа Зевс выдаёт бесплатные фриспины (🎟️), которые можно использовать в слотах.
+          </p>
+        </div>
+        <button id="claimZeusBtn" type="button" class="px-5 py-3 rounded-2xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-black text-xs sm:text-sm uppercase cursor-pointer shrink-0">
+          Забрать фриспины
+        </button>
+      </div>
+      <div id="zeusCooldownLabel" class="mt-4 p-3.5 rounded-2xl bg-[#0b0c10] border border-white/10 text-xs font-bold text-zinc-300">
+        Статус: доступно
+      </div>
+    </section>
+
+    <!-- TAB 4: PROMOS -->
+    <section id="tab-promos" class="tab-panel hidden clean-panel rounded-3xl p-4 sm:p-6 flex-1">
+      <h2 class="text-lg sm:text-xl font-black uppercase text-white">Промокоды</h2>
+      <p class="text-xs text-zinc-400 mt-1">Каждый промокод можно активировать только один раз.</p>
+
+      <div class="mt-4 flex flex-col sm:flex-row gap-2.5">
+        <input
+          id="promoInput"
+          type="text"
+          placeholder="Введите промокод..."
+          class="flex-1 px-4 py-3 rounded-xl bg-[#0b0c10] border border-white/15 text-sm font-bold text-white focus:outline-none focus:border-amber-400"
+        />
+        <button id="redeemPromoBtn" type="button" class="px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm uppercase cursor-pointer">
+          Активировать
+        </button>
+      </div>
+
+      <div id="promoStatusList" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
+    </section>
+
+    <!-- RIGHT SIDE ARROW BUTTON -> CLICKER ARENA -->
+    <aside class="md:w-28 shrink-0 flex md:flex-col items-center justify-center">
+      <button
+        id="openClickerBtn"
+        type="button"
+        class="w-full md:w-24 py-3 md:py-5 px-4 rounded-2xl bg-[#13151c] hover:bg-amber-400/15 border border-amber-400/50 flex md:flex-col items-center justify-center gap-2 transition cursor-pointer"
+        title="Открыть Кликер арену"
+      >
+        <img
+          data-char="КЛИК"
+          data-accent="#eab308"
+          src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRHqW9uOHZMFX6n-QsHD8Ckv22gfjXhCBvF0YQboTxcy-Zw1-9wRLPo4Vg&s=10"
+          alt="Кликер арена"
+          class="w-12 h-12 rounded-xl object-cover border border-amber-400/60"
+        />
+        <span class="text-xs font-black uppercase text-amber-300">Арена →</span>
+      </button>
+    </aside>
+  </main>
+
+  <!-- CLICKER ARENA MODAL (OVERLAY) -->
+  <div id="clickerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="clean-panel w-full max-w-md rounded-3xl p-5 sm:p-6 relative">
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-2.5">
+          <img
+            data-char="АРЕНА"
+            data-accent="#22c55e"
+            src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRHqW9uOHZMFX6n-QsHD8Ckv22gfjXhCBvF0YQboTxcy-Zw1-9wRLPo4Vg&s=10"
+            alt="Кликер арена"
+            class="w-10 h-10 rounded-xl object-cover border border-lime-400/50"
+          />
+          <div>
+            <h3 class="text-base font-black uppercase text-white">Кликер арена</h3>
+            <p class="text-[11px] text-zinc-400">Анти-автокликер: рестрикт 5 минут</p>
+          </div>
+        </div>
+        <button id="closeClickerBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-black cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div id="clickerBanBanner" class="hidden mb-4 p-3 rounded-2xl bg-red-500/15 border border-red-400/50 text-xs font-bold text-red-200">
+        Обнаружен автокликер! Доступ закрыт на <span id="clickerBanTimer">05:00</span>.
+      </div>
+
+      <button
+        id="arenaTapBtn"
+        type="button"
+        class="w-full py-10 rounded-3xl bg-gradient-to-br from-lime-400 to-emerald-600 hover:from-lime-300 hover:to-emerald-500 text-slate-950 font-black text-xl uppercase shadow-lg cursor-pointer"
+      >
+        ТАПАТЬ (+<span id="tapPowerLabel">$15</span>)
+      </button>
+
+      <div class="mt-4 flex items-center justify-between gap-3">
+        <span class="text-xs text-zinc-400">Прокачка: <strong id="tapUpgradeCost" class="text-amber-300">$250</strong></span>
+        <button id="buyTapUpgradeBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs uppercase cursor-pointer">
+          Улучшить тап
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WIPE APOLOGY MODAL (ONE-TIME) -->
+  <div id="wipeModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="clean-panel w-full max-w-md rounded-3xl p-6 text-center">
+      <img
+        data-char="ВАЙП"
+        data-accent="#eab308"
+        src="https://i.pinimg.com/736x/68/86/55/688655a681fcd90c2262a7c54939de35.jpg"
+        alt="Вайп"
+        class="w-16 h-16 rounded-2xl object-cover mx-auto mb-3 border border-amber-400/60"
+      />
+      <h2 class="text-xl font-black uppercase text-white">Извинения за вайп</h2>
+      <p class="text-xs sm:text-sm text-zinc-300 mt-2 leading-relaxed">
+        Мы обнулили балансы всех игроков из-за читеров и автокликеров. В качестве компенсации тебе выдан стартовый баланс <span class="text-lime-400 font-black">$1,000</span>, а также доступен промокод <span class="text-amber-300 font-black">sorry4wiping</span>.
+      </p>
+      <button id="acceptWipeBtn" type="button" class="mt-5 w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm uppercase cursor-pointer">
+        Извинения приняты
+      </button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-2xl bg-[#13151c] border border-amber-400/50 text-xs sm:text-sm font-black text-white shadow-xl"></div>
+
+  <script>
+    const STORAGE_KEY = 'burmalda_wipe_v2';
+
+    const DEFAULT_STATE = {
+      balance: 1000,
+      zevsyatina: 0,
+      chekushka: 0,
+      freespins: 2,
+      tapPower: 15,
+      tapUpgradeCost: 250,
+      wipeAccepted: false,
+      usedPromos: [],
+      lastArturTs: 0,
+      lastZeusTs: 0,
+      clickerBanUntil: 0,
+      muted: false,
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_STATE };
+        return { ...DEFAULT_STATE, ...JSON.parse(raw) };
+      } catch (_) {
+        return { ...DEFAULT_STATE };
+      }
+    }
+
+    let state = loadState();
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    function formatMoney(n) {
+      return '$' + Math.max(0, Math.floor(n)).toLocaleString('ru-RU');
+    }
+
+    // SVG fallback portraits for external images
+    function applyImageFallbacks() {
+      document.querySelectorAll('img[data-char]').forEach((img) => {
+        img.addEventListener('error', () => {
+          if (img.dataset.fallbackApplied) return;
+          img.dataset.fallbackApplied = '1';
+          const label = img.dataset.char || 'БУРМ';
+          const accent = img.dataset.accent || '#eab308';
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" rx="20" fill="#13151c"/><rect x="3" y="3" width="114" height="114" rx="18" fill="none" stroke="${accent}" stroke-width="3"/><text x="60" y="68" text-anchor="middle" fill="#ffffff" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="22">${label}</text></svg>`;
+          img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        });
+      });
+    }
+
+    // Web Audio API Hype SFX
+    const HypeSFX = (() => {
+      let ctx = null;
+      function getCtx() {
+        if (state.muted) return null;
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function tone(freq, type, dur, vol, delay = 0, endFreq = null) {
+        const c = getCtx();
+        if (!c) return;
+        try {
+          const t = c.currentTime + delay;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+          gain.gain.setValueAtTime(vol, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(gain).connect(c.destination);
+          osc.start(t);
+          osc.stop(t + dur + 0.02);
+        } catch (_) {}
+      }
+
+      return {
+        spinSweep: () => tone(220, 'sawtooth', 0.25, 0.07, 0, 680),
+        reelStop: (i) => tone(360 + i * 90, 'triangle', 0.09, 0.09),
+        winCelebration: (big) => {
+          const notes = big ? [523, 659, 784, 1046] : [440, 554, 659];
+          notes.forEach((f, i) => tone(f, 'triangle', 0.22, 0.11, i * 0.07));
+        },
+        clickPop: () => tone(520, 'sine', 0.05, 0.08, 0, 760),
+        upgradeBuy: () => {
+          tone(480, 'square', 0.08, 0.06, 0);
+          tone(720, 'square', 0.12, 0.06, 0.08);
+        },
+        arturGreeting: () => {
+          tone(392, 'triangle', 0.12, 0.1, 0);
+          tone(587, 'triangle', 0.18, 0.1, 0.1);
+        },
+        emptyBalanceCue: () => tone(170, 'sawtooth', 0.22, 0.09, 0, 110),
+        caseUnlockCue: () => tone(240, 'square', 0.14, 0.08, 0, 520),
+        caseTickCue: (boost = 0) => tone(620 + boost, 'triangle', 0.032, 0.06, 0, 280),
+        caseOpenCue: () => {
+          [330, 440, 660, 880].forEach((f, i) => tone(f, 'triangle', 0.2, 0.1, i * 0.06));
+        },
+        antiCheatAlarm: () => {
+          tone(210, 'sawtooth', 0.18, 0.12, 0);
+          tone(150, 'sawtooth', 0.24, 0.12, 0.18);
+        },
+      };
+    })();
+
+    // Toast & Popups
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function spawnPopup(text, x, y, colorClass = 'text-lime-400') {
+      const pop = document.createElement('div');
+      pop.className = `popup-float ${colorClass}`;
+      pop.textContent = text;
+      pop.style.left = `${x}px`;
+      pop.style.top = `${y}px`;
+      document.body.appendChild(pop);
+      setTimeout(() => pop.remove(), 980);
+    }
+
+    // Tabs
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+      const panel = document.getElementById(`tab-${tabName}`);
+      if (panel) panel.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.classList.toggle('nav-tab-active', btn.dataset.tab === tabName);
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Slot Symbols
+    const SYMBOLS = [
+      {
+        id: 'mell',
+        label: 'МЕЛЛ',
+        mult: 8,
+        img: 'https://i.pinimg.com/736x/68/86/55/688655a681fcd90c2262a7c54939de35.jpg',
+        accent: '#eab308',
+      },
+      {
+        id: 'red',
+        label: 'ХИТ',
+        mult: 5,
+        img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQE7Rav1vYgDyN6hkU-SiDPAjNKmdsNHP8WVWUi6SKmHw&s=10',
+        accent: '#ef4444',
+      },
+      {
+        id: 'artur',
+        label: 'АРТУР',
+        mult: 4,
+        img: 'https://static.wikia.nocookie.net/mems/images/9/93/%D0%90%D1%80%D1%82%D1%83%D1%80.png/revision/latest/scale-to-width-down/509?cb=20260326132241&path-prefix=ru',
+        accent: '#f59e0b',
+      },
+      {
+        id: 'seven',
+        label: '777',
+        mult: 3,
+        img: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" rx="20" fill="%23181b26"/><text x="60" y="76" text-anchor="middle" fill="%23fde047" font-size="44" font-weight="900">777</text></svg>',
+        accent: '#fde047',
+      },
+    ];
+
+    function renderReels() {
+      for (let i = 0; i < 3; i += 1) {
+        const strip = document.getElementById(`reel-${i}`);
+        if (!strip) continue;
+        const cells = [...SYMBOLS, ...SYMBOLS, ...SYMBOLS].map((s) => `
+          <div class="reel-cell">
+            <img src="${s.img}" alt="${s.label}" />
+            <span class="text-xs font-black text-amber-300">${s.label}</span>
+          </div>
+        `).join('');
+        strip.innerHTML = cells;
+        strip.style.transform = 'translateY(0px)';
+      }
+    }
+
+    let spinMode = 'normal';
+    let isSpinning = false;
+
+    document.querySelectorAll('.mode-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        spinMode = pill.dataset.mode;
+        document.querySelectorAll('.mode-pill').forEach((p) => p.classList.toggle('mode-pill-active', p === pill));
+      });
+    });
+
+    function getSanitizedBet() {
+      const input = document.getElementById('betInput');
+      let bet = Math.floor(Number(input.value) || 0);
+      if (bet < 1) bet = 1;
+      if (bet > state.balance) bet = Math.max(0, Math.floor(state.balance));
+      input.value = String(bet);
+      return bet;
+    }
+
+    document.getElementById('betInput').addEventListener('input', getSanitizedBet);
+    document.getElementById('maxBetBtn').addEventListener('click', () => {
+      document.getElementById('betInput').value = String(Math.max(1, Math.floor(state.balance)));
+    });
+
+    document.querySelectorAll('.bet-preset').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const current = Number(document.getElementById('betInput').value) || 0;
+        let next = current;
+        if (btn.dataset.betMult) next = Math.floor(current * Number(btn.dataset.betMult));
+        if (btn.dataset.betAdd) next = current + Number(btn.dataset.betAdd);
+        next = Math.max(1, Math.min(Math.max(1, Math.floor(state.balance)), next));
+        document.getElementById('betInput').value = String(next);
+      });
+    });
+
+    function spinSlots() {
+      if (isSpinning) return;
+      const bet = getSanitizedBet();
+
+      if (spinMode === 'chek') {
+        if (state.chekushka < 1) {
+          HypeSFX.emptyBalanceCue();
+          showToast('Не хватает 🥃 чекушки для x2 шанса!');
+          return;
+        }
+        state.chekushka -= 1;
+      } else if (spinMode === 'zev') {
+        if (state.zevsyatina < 1) {
+          HypeSFX.emptyBalanceCue();
+          showToast('Не хватает ⚡ зевсятины для x5 шанса!');
+          return;
+        }
+        state.zevsyatina -= 1;
+      } else if (spinMode === 'free') {
+        if (state.freespins < 1) {
+          HypeSFX.emptyBalanceCue();
+          showToast('Нет 🎟️ фриспинов! Забери у Зевса.');
+          return;
+        }
+        state.freespins -= 1;
+      } else {
+        if (state.balance < bet || bet <= 0) {
+          HypeSFX.emptyBalanceCue();
+          showToast('Недостаточно баланса для ставки!');
+          return;
+        }
+        state.balance -= bet;
+      }
+
+      isSpinning = true;
+      document.getElementById('leverBtn').classList.add('lever-pull');
+      setTimeout(() => document.getElementById('leverBtn').classList.remove('lever-pull'), 360);
+
+      HypeSFX.spinSweep();
+      saveState();
+      updateUI();
+
+      const chanceBoost = spinMode === 'zev' ? 0.58 : spinMode === 'chek' ? 0.36 : 0.2;
+      const isWin = Math.random() < chanceBoost;
+      const winSymIndex = Math.floor(Math.random() * SYMBOLS.length);
+      const finalIndices = isWin
+        ? [winSymIndex, winSymIndex, winSymIndex]
+        : [0, 1, 2].map((i) => (winSymIndex + i + (Math.random() < 0.5 ? 1 : 0)) % SYMBOLS.length);
+
+      const intervals = [0, 1, 2].map((reelIdx) => {
+        const strip = document.getElementById(`reel-${reelIdx}`);
+        let pos = 0;
+        return setInterval(() => {
+          pos = (pos + 1) % SYMBOLS.length;
+          strip.style.transform = `translateY(-${pos * 148}px)`;
+        }, 70);
+      });
+
+      [0, 1, 2].forEach((reelIdx) => {
+        setTimeout(() => {
+          clearInterval(intervals[reelIdx]);
+          const strip = document.getElementById(`reel-${reelIdx}`);
+          strip.style.transform = `translateY(-${finalIndices[reelIdx] * 148}px)`;
+          HypeSFX.reelStop(reelIdx);
+
+          if (reelIdx === 2) {
+            const sym = SYMBOLS[finalIndices[0]];
+            const multBoost = spinMode === 'zev' ? 2 : spinMode === 'chek' ? 1.4 : 1;
+            const payout = isWin ? Math.floor(bet * sym.mult * multBoost) : 0;
+            state.balance += payout;
+
+            document.getElementById('lastWinBadge').textContent = `Последний выигрыш: ${formatMoney(payout)}`;
+            document.getElementById('slotStatusText').textContent = isWin
+              ? `ЗАНОС ${sym.label}! +${formatMoney(payout)}`
+              : 'Мимо — крути ещё или сходи в чемоданы';
+
+            if (payout > 0) {
+              HypeSFX.winCelebration(payout >= bet * 6);
+              const rect = document.getElementById('spinBtn').getBoundingClientRect();
+              spawnPopup(`+${formatMoney(payout)}`, rect.left + rect.width / 2, rect.top, 'text-lime-400');
+              showToast(`Выигрыш ${formatMoney(payout)}!`);
+            }
+            saveState();
+            updateUI();
+            isSpinning = false;
+          }
+        }, 520 + reelIdx * 320);
+      });
+    }
+
+    document.getElementById('spinBtn').addEventListener('click', spinSlots);
+    document.getElementById('leverBtn').addEventListener('click', spinSlots);
+
+    // Cases (Чемоданы) with animated horizontal roulette & reveal card
+    const CASE_CONFIG = {
+      basic: { name: 'Базовый', cost: 500, minCash: 250, maxCash: 1600, zevMax: 1, chekMax: 2 },
+      streamer: { name: 'Стримерский', cost: 2500, minCash: 1200, maxCash: 7500, zevMax: 2, chekMax: 4 },
+      oligarch: { name: 'Олигарх', cost: 12000, minCash: 6000, maxCash: 35000, zevMin: 1, zevMax: 4, chekMin: 2, chekMax: 7 },
+    };
+
+    const CASE_POOL_ITEMS = [
+      { tag: 'CASH', title: 'Кэш', icon: '💵', border: 'border-lime-400/40', text: 'text-lime-400' },
+      { tag: 'ZEV', title: 'Зевсятина', icon: '⚡', border: 'border-sky-400/45', text: 'text-sky-300' },
+      { tag: 'CHEK', title: 'Чекушка', icon: '🥃', border: 'border-rose-400/45', text: 'text-rose-300' },
+      { tag: 'MELL', title: 'Мелл дроп', icon: '👑', border: 'border-amber-400/55', text: 'text-amber-300' },
+    ];
+
+    let isOpeningCase = false;
+
+    function buildCasePreviewStrip(cfg) {
+      const track = document.getElementById('caseRouletteTrack');
+      if (!track) return;
+      const items = [];
+      for (let i = 0; i < 14; i += 1) {
+        const base = CASE_POOL_ITEMS[i % CASE_POOL_ITEMS.length];
+        const sampleCash = Math.floor(cfg.minCash + Math.random() * (cfg.maxCash - cfg.minCash + 1));
+        items.push({
+          ...base,
+          sub: i % 3 === 1
+            ? `+${Math.max(1, Math.floor(Math.random() * (cfg.zevMax + 1)))} ⚡`
+            : i % 3 === 2
+              ? `+${Math.max(1, Math.floor(Math.random() * (cfg.chekMax + 1)))} 🥃`
+              : formatMoney(sampleCash),
+        });
+      }
+      track.style.transition = 'none';
+      track.style.transform = 'translateX(0px)';
+      track.innerHTML = items.map((it) => `
+        <div class="case-item-card ${it.border}">
+          <div class="text-2xl leading-none">${it.icon}</div>
+          <div class="text-xs font-black ${it.text}">${it.title}</div>
+          <div class="text-[11px] font-bold text-zinc-300 tabular-nums">${it.sub}</div>
+        </div>
+      `).join('');
+    }
+
+    function runCaseAnimation(cfg, drop, buttonEl) {
+      const track = document.getElementById('caseRouletteTrack');
+      const lockBadge = document.getElementById('caseLockBadge');
+      const stageTitle = document.getElementById('caseStageTitle');
+      const stageSub = document.getElementById('caseStageSubtitle');
+      const stagePhase = document.getElementById('caseStagePhase');
+      const revealCard = document.getElementById('caseRevealCard');
+      const revealMain = document.getElementById('caseRevealMain');
+      const revealExtras = document.getElementById('caseRevealExtras');
+
+      if (!track) return;
+      revealCard.classList.add('hidden');
+      lockBadge.textContent = '🔓';
+      lockBadge.classList.add('case-unlock-anim');
+      stageTitle.textContent = `Открываем чемодан «${cfg.name}»...`;
+      stageSub.textContent = 'Срываем пломбу и крутим ленту дропа';
+      stagePhase.textContent = 'ПРОКРУТКА';
+      HypeSFX.caseUnlockCue();
+
+      const totalCards = 34;
+      const winIndex = 27;
+      const strip = [];
+      for (let i = 0; i < totalCards; i += 1) {
+        if (i === winIndex) {
+          strip.push({
+            icon: drop.zevDrop >= 2 ? '⚡' : '👑',
+            title: cfg.name,
+            sub: formatMoney(drop.cashDrop),
+            border: 'border-amber-300',
+            text: 'text-amber-300',
+          });
+        } else {
+          const base = CASE_POOL_ITEMS[Math.floor(Math.random() * CASE_POOL_ITEMS.length)];
+          const cVal = Math.floor(cfg.minCash + Math.random() * (cfg.maxCash - cfg.minCash + 1));
+          strip.push({
+            ...base,
+            sub: base.tag === 'ZEV' ? `+${Math.max(1, cfg.zevMax)} ⚡` : base.tag === 'CHEK' ? `+${Math.max(1, cfg.chekMax)} 🥃` : formatMoney(cVal),
+          });
+        }
+      }
+
+      track.style.transition = 'none';
+      track.style.transform = 'translateX(0px)';
+      track.innerHTML = strip.map((it, idx) => `
+        <div data-card-idx="${idx}" class="case-item-card ${it.border}">
+          <div class="text-2xl leading-none">${it.icon}</div>
+          <div class="text-xs font-black ${it.text}">${it.title}</div>
+          <div class="text-[11px] font-bold text-zinc-300 tabular-nums">${it.sub}</div>
+        </div>
+      `).join('');
+
+      const cardWidth = 124;
+      const gap = 10;
+      const step = cardWidth + gap;
+      const viewport = track.parentElement;
+      const viewportCenter = viewport ? viewport.clientWidth / 2 : 260;
+      const jitter = Math.floor((Math.random() - 0.5) * 24);
+      const targetOffset = Math.max(0, (winIndex * step + cardWidth / 2) - viewportCenter + jitter);
+
+      const durationMs = 2300;
+      const startTime = performance.now();
+      let lastCardPassed = -1;
+
+      function tickLoop(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / durationMs);
+        const eased = 1 - Math.pow(1 - t, 3.2);
+        const currentX = targetOffset * eased;
+        const passed = Math.floor((currentX + viewportCenter) / step);
+        if (passed !== lastCardPassed && t < 0.99) {
+          lastCardPassed = passed;
+          HypeSFX.caseTickCue(Math.round((1 - t) * 220));
+        }
+        if (t < 1) requestAnimationFrame(tickLoop);
+      }
+
+      requestAnimationFrame(() => {
+        void track.offsetWidth;
+        track.style.transition = `transform ${durationMs}ms cubic-bezier(0.12, 0.84, 0.22, 1)`;
+        track.style.transform = `translateX(-${targetOffset}px)`;
+        requestAnimationFrame(tickLoop);
+      });
+
+      setTimeout(() => {
+        lockBadge.classList.remove('case-unlock-anim');
+        lockBadge.textContent = '🧳';
+        const winCard = track.querySelector(`[data-card-idx="${winIndex}"]`);
+        if (winCard) winCard.classList.add('case-item-winner');
+
+        state.balance += drop.cashDrop;
+        state.zevsyatina += drop.zevDrop;
+        state.chekushka += drop.chekDrop;
+
+        HypeSFX.caseOpenCue();
+        HypeSFX.winCelebration(drop.zevDrop >= 2 || drop.cashDrop >= 15000);
+
+        const dropText = `Дроп: +${formatMoney(drop.cashDrop)}, +${drop.zevDrop}⚡, +${drop.chekDrop}🥃`;
+        document.getElementById('caseLastDrop').textContent = dropText;
+        stageTitle.textContent = `Чемодан «${cfg.name}» открыт!`;
+        stageSub.textContent = 'Награды зачислены на баланс и в инвентарь';
+        stagePhase.textContent = 'ВЫБИТО';
+
+        revealMain.textContent = `+${formatMoney(drop.cashDrop)}`;
+        revealExtras.innerHTML = `
+          <span class="px-2.5 py-1 rounded-lg bg-sky-400/15 border border-sky-400/40 text-sky-200">+${drop.zevDrop} ⚡ Зевсятина</span>
+          <span class="px-2.5 py-1 rounded-lg bg-rose-400/15 border border-rose-400/40 text-rose-200">+${drop.chekDrop} 🥃 Чекушка</span>
+        `;
+        revealCard.classList.remove('hidden');
+
+        if (buttonEl) {
+          const rect = buttonEl.getBoundingClientRect();
+          spawnPopup(`+${formatMoney(drop.cashDrop)}`, rect.left + rect.width / 2, rect.top, 'text-amber-300');
+        }
+        showToast(dropText);
+        saveState();
+        updateUI();
+        isOpeningCase = false;
+        document.querySelectorAll('.open-case-btn').forEach((b) => { b.disabled = false; });
+      }, durationMs + 120);
+    }
+
+    document.querySelectorAll('.open-case-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        if (isOpeningCase) return;
+        const cfg = CASE_CONFIG[btn.dataset.case];
+        if (!cfg) return;
+        if (state.balance < cfg.cost) {
+          HypeSFX.emptyBalanceCue();
+          showToast('Не хватает баланса на чемодан!');
+          return;
+        }
+        isOpeningCase = true;
+        document.querySelectorAll('.open-case-btn').forEach((b) => { b.disabled = true; });
+        state.balance -= cfg.cost;
+
+        const cashDrop = Math.floor(cfg.minCash + Math.random() * (cfg.maxCash - cfg.minCash + 1));
+        const zevMin = cfg.zevMin || 0;
+        const chekMin = cfg.chekMin || 0;
+        const zevDrop = Math.floor(zevMin + Math.random() * (cfg.zevMax - zevMin + 1));
+        const chekDrop = Math.floor(chekMin + Math.random() * (cfg.chekMax - chekMin + 1));
+
+        saveState();
+        updateUI();
+        runCaseAnimation(cfg, { cashDrop, zevDrop, chekDrop }, e.currentTarget);
+      });
+    });
+
+    // Zeus Daily
+    const ZEUS_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+    document.getElementById('claimZeusBtn').addEventListener('click', () => {
+      const now = Date.now();
+      if (now - state.lastZeusTs < ZEUS_COOLDOWN_MS) {
+        HypeSFX.emptyBalanceCue();
+        showToast('Зевс ещё не обновил дейли!');
+        return;
+      }
+      state.lastZeusTs = now;
+      state.freespins += 5;
+      HypeSFX.winCelebration(true);
+      showToast('Зевс выдал +5 🎟️ фриспинов!');
+      saveState();
+      updateUI();
+    });
+
+    // Promos (sorry4wiping visible; glavstroy28 intentionally unannounced in UI)
+    function renderPromoStatus() {
+      const list = document.getElementById('promoStatusList');
+      if (!list) return;
+      const visiblePromos = [{ code: 'sorry4wiping', desc: '+$20,000' }];
+      const usedExtra = state.usedPromos.filter((c) => c !== 'sorry4wiping');
+      const cards = visiblePromos.map((p) => {
+        const used = state.usedPromos.includes(p.code);
+        return `
+          <div class="p-3 rounded-2xl bg-[#0b0c10] border ${used ? 'border-lime-500/30 opacity-70' : 'border-white/10'}">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-amber-300">${p.code}</span>
+              <span class="text-[10px] font-black uppercase ${used ? 'text-lime-400' : 'text-zinc-400'}">${used ? 'Активирован' : 'Доступен'}</span>
+            </div>
+            <div class="text-zinc-400 mt-1">${p.desc}</div>
+          </div>
+        `;
+      });
+      if (usedExtra.length > 0) {
+        cards.push(`
+          <div class="p-3 rounded-2xl bg-[#0b0c10] border border-lime-500/30">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-lime-400">Бонусный код</span>
+              <span class="text-[10px] font-black uppercase text-lime-400">Активирован</span>
+            </div>
+            <div class="text-zinc-400 mt-1">Награда получена (${usedExtra.length})</div>
+          </div>
+        `);
+      }
+      list.innerHTML = cards.join('');
+    }
+
+    document.getElementById('redeemPromoBtn').addEventListener('click', () => {
+      const input = document.getElementById('promoInput');
+      const code = input.value.trim().toLowerCase();
+      if (!code) return;
+      if (state.usedPromos.includes(code)) {
+        HypeSFX.emptyBalanceCue();
+        showToast('Промокод уже активирован!');
+        return;
+      }
+      if (code === 'glavstroy28') {
+        state.usedPromos.push(code);
+        state.balance += 10000;
+        state.zevsyatina += 2;
+        state.chekushka += 8;
+        HypeSFX.winCelebration(true);
+        showToast('Промокод активирован: +$10,000, +2⚡, +8🥃');
+        input.value = '';
+      } else if (code === 'sorry4wiping') {
+        state.usedPromos.push(code);
+        state.balance += 20000;
+        HypeSFX.winCelebration(true);
+        showToast('Промокод sorry4wiping: +$20,000');
+        input.value = '';
+      } else {
+        HypeSFX.emptyBalanceCue();
+        showToast('Неверный промокод');
+        return;
+      }
+      saveState();
+      updateUI();
+    });
+
+    // Artur (+$15 every 60s)
+    const ARTUR_COOLDOWN_MS = 60 * 1000;
+    document.getElementById('arturGreetBtn').addEventListener('click', (e) => {
+      const now = Date.now();
+      if (now - state.lastArturTs < ARTUR_COOLDOWN_MS) {
+        HypeSFX.emptyBalanceCue();
+        showToast('Артур ещё отдыхает');
+        return;
+      }
+      state.lastArturTs = now;
+      state.balance += 15;
+      HypeSFX.arturGreeting();
+      const rect = e.currentTarget.getBoundingClientRect();
+      spawnPopup('+$15', rect.left + rect.width / 2, rect.bottom, 'text-lime-400');
+      showToast('Артур: здарова! +$15');
+      saveState();
+      updateUI();
+    });
+
+    // Clicker Arena Modal + Anti-Auto-Clicker (5 min restriction)
+    const clickerModal = document.getElementById('clickerModal');
+    document.getElementById('openClickerBtn').addEventListener('click', () => {
+      clickerModal.classList.remove('hidden');
+      updateUI();
+    });
+    document.getElementById('closeClickerBtn').addEventListener('click', () => {
+      clickerModal.classList.add('hidden');
+    });
+
+    const tapTimestamps = [];
+    const CLICKER_BAN_MS = 5 * 60 * 1000;
+
+    document.getElementById('arenaTapBtn').addEventListener('click', (e) => {
+      const now = Date.now();
+      if (now < state.clickerBanUntil) {
+        HypeSFX.antiCheatAlarm();
+        return;
+      }
+
+      tapTimestamps.push(now);
+      while (tapTimestamps.length > 0 && now - tapTimestamps[0] > 1200) {
+        tapTimestamps.shift();
+      }
+      if (tapTimestamps.length >= 16) {
+        state.clickerBanUntil = now + CLICKER_BAN_MS;
+        tapTimestamps.length = 0;
+        HypeSFX.antiCheatAlarm();
+        showToast('Анти-автокликер: рестрикт на 5 минут!');
+        saveState();
+        updateUI();
+        return;
+      }
+
+      state.balance += state.tapPower;
+      HypeSFX.clickPop();
+      const rect = e.currentTarget.getBoundingClientRect();
+      spawnPopup(`+$${state.tapPower}`, rect.left + rect.width / 2, rect.top + 16, 'text-white');
+      saveState();
+      updateUI();
+    });
+
+    document.getElementById('buyTapUpgradeBtn').addEventListener('click', () => {
+      if (state.balance < state.tapUpgradeCost) {
+        HypeSFX.emptyBalanceCue();
+        showToast('Не хватает баланса на прокачку!');
+        return;
+      }
+      state.balance -= state.tapUpgradeCost;
+      state.tapPower = Math.floor(state.tapPower * 1.45) + 10;
+      state.tapUpgradeCost = Math.floor(state.tapUpgradeCost * 1.7);
+      HypeSFX.upgradeBuy();
+      showToast(`Тап улучшен до $${state.tapPower}!`);
+      saveState();
+      updateUI();
+    });
+
+    // Mute
+    document.getElementById('muteBtn').addEventListener('click', () => {
+      state.muted = !state.muted;
+      saveState();
+      updateUI();
+    });
+
+    // One-time Wipe Apology Modal
+    const wipeModal = document.getElementById('wipeModal');
+    if (!state.wipeAccepted) {
+      wipeModal.classList.remove('hidden');
+    }
+    document.getElementById('acceptWipeBtn').addEventListener('click', () => {
+      state.wipeAccepted = true;
+      wipeModal.classList.add('hidden');
+      saveState();
+    });
+
+    function formatMMSS(ms) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateUI() {
+      document.getElementById('balanceDisplay').textContent = formatMoney(state.balance);
+      document.getElementById('zevDisplay').textContent = String(state.zevsyatina);
+      document.getElementById('chekDisplay').textContent = String(state.chekushka);
+      document.getElementById('freespinDisplay').textContent = String(state.freespins);
+      document.getElementById('muteBtn').textContent = state.muted ? '🔇' : '🔊';
+
+      const now = Date.now();
+      const arturRem = Math.max(0, ARTUR_COOLDOWN_MS - (now - state.lastArturTs));
+      document.getElementById('arturStatusText').textContent = arturRem > 0 ? `${Math.ceil(arturRem / 1000)}s` : '+$15';
+
+      const zeusRem = Math.max(0, ZEUS_COOLDOWN_MS - (now - state.lastZeusTs));
+      const zeusBtn = document.getElementById('claimZeusBtn');
+      const zeusLbl = document.getElementById('zeusCooldownLabel');
+      if (zeusRem > 0) {
+        zeusBtn.disabled = true;
+        zeusBtn.classList.add('opacity-60');
+        zeusLbl.textContent = `Статус: следующий дейли через ${formatMMSS(zeusRem)}`;
+      } else {
+        zeusBtn.disabled = false;
+        zeusBtn.classList.remove('opacity-60');
+        zeusLbl.textContent = 'Статус: доступно (+5 🎟️ фриспинов)';
+      }
+
+      const banRem = Math.max(0, state.clickerBanUntil - now);
+      const banBanner = document.getElementById('clickerBanBanner');
+      const tapBtn = document.getElementById('arenaTapBtn');
+      if (banRem > 0) {
+        banBanner.classList.remove('hidden');
+        document.getElementById('clickerBanTimer').textContent = formatMMSS(banRem);
+        tapBtn.disabled = true;
+        tapBtn.classList.add('opacity-50');
+      } else {
+        banBanner.classList.add('hidden');
+        tapBtn.disabled = false;
+        tapBtn.classList.remove('opacity-50');
+      }
+
+      document.getElementById('tapPowerLabel').textContent = `$${state.tapPower}`;
+      document.getElementById('tapUpgradeCost').textContent = formatMoney(state.tapUpgradeCost);
+      renderPromoStatus();
+    }
+
+    // Init
+    applyImageFallbacks();
+    renderReels();
+    buildCasePreviewStrip(CASE_CONFIG.basic);
+    updateUI();
+    setInterval(updateUI, 1000);
+  </script>
+</body>
+</html>
